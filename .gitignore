@@ -1,0 +1,22 @@
+# --- Kişisel / ders belgeleri (depoya girmez)
+*.docx
+~$*
+CLAUDE.md
+kavram_rehberi.md
+sunum_notlari.md
+.claude/
+
+# --- Veri: görüntüler büyük (~260 MB) ve kaynağından indirilebilir (README'ye bak)
+veri/ham/
+veri/birlesik/*
+!veri/birlesik/dagilim.md
+
+# --- YOLO eğitim çıktıları ve modeller
+runs/
+*.pt
+
+# --- Python
+__pycache__/
+*.pyc
+.venv/
+venv/
