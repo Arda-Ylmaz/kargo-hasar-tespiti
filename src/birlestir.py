@@ -5,9 +5,11 @@ Adımlar:
   1. Her kümeyi oku, sınıf adlarını bizim 4 sınıfa eşle, gereksiz sınıfları at.
   2. Çokgen etiketleri kutuya çevir (çokgenin aslını H3 için ayrıca sakla).
   3. Aynı fotoğrafın farklı kümelerdeki kopyalarını ayıkla (veri sızıntısını önler).
-  4. Tabakalı bölme: %70 train / %20 valid / %10 test.
-  5. Koli etiketi eksik görüntüleri ayrı klasöre koy (yarı otomatik etiketleme için).
-  6. data.yaml ve sınıf dağılım tablosunu yaz.
+  4. Bozuk görüntüleri ele (okunamayan, yapay siyah bloklu, elle listelenen).
+  5. Benzer görüntüleri (video kareleri, kırpılmış kopyalar) sahne gruplarında topla.
+  6. Grup bazlı tabakalı bölme: %70 train / %20 valid / %10 test.
+  7. Koli etiketi eksik görüntüleri ayrı klasöre koy (yarı otomatik etiketleme için).
+  8. data.yaml ve sınıf dağılım tablosunu yaz.
 
 Çalıştırma (proje klasöründen):  python src/birlestir.py
 """
@@ -18,7 +20,10 @@ import random
 import shutil
 from collections import Counter, defaultdict
 
+import cv2
 import yaml
+
+from goruntu_kontrol import goruntu_oku, yapay_blok_var_mi, fark_karmasi, benzer_gruplar
 
 # ----------------------------------------------------------------------------
 # SABİTLER (sihirli sayı yok: değiştirmek istersen sadece burayı değiştir)
@@ -26,6 +31,11 @@ import yaml
 PROJE_KLASORU = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HAM_KLASOR = os.path.join(PROJE_KLASORU, "veri", "ham")
 CIKIS_KLASOR = os.path.join(PROJE_KLASORU, "veri", "birlesik")
+ELLE_ELENENLER_DOSYASI = os.path.join(PROJE_KLASORU, "veri", "elle_elenenler.txt")
+
+# Parmak izleri arasındaki Hamming uzaklığı bu değer veya altındaysa "aynı sahne" sayılır.
+# 8: büyük gruplar tek kaynaktan geliyor; 10'da ilgisiz görüntüler karışmaya başladı (04.12.2026 incelemesi).
+BENZERLIK_ESIGI = 8
 
 # Modelin öğreneceği sınıflar; listedeki sıra = sınıf numarası (0, 1, 2, 3)
 HEDEF_SINIFLAR = ["koli", "ezik", "yirtik", "islak"]
@@ -164,41 +174,102 @@ def tekrarlari_ayikla(kayitlar, sayac):
 
 
 # ----------------------------------------------------------------------------
-# 3) TABAKALI BÖLME
+# 3) BOZUK GÖRÜNTÜLERİ ELEME (OpenCV)
 # ----------------------------------------------------------------------------
-def tabaka_anahtari(kayit):
-    # Ne yapar: Görüntüdeki en nadir sınıfı döndürür (ezik varsa "ezik", yoksa ıslak...).
-    # Neden burada: Görüntüleri bu anahtara göre gruplayıp her grubu ayrı bölünce,
+def elle_elenenleri_oku():
+    # Dosyadaki her satırın ilk kelimesi özgün addır; "#" sonrası açıklamadır.
+    adlar = set()
+    if os.path.exists(ELLE_ELENENLER_DOSYASI):
+        with open(ELLE_ELENENLER_DOSYASI, encoding="utf-8") as f:
+            for satir in f:
+                satir = satir.split("#")[0].strip()
+                if satir:
+                    adlar.add(satir)
+    return adlar
+
+
+def bozuklari_ele(kayitlar, sayac):
+    # Ne yapar: Okunamayan, yapay siyah bloklu ve elle listelenen görüntüleri atar;
+    #           kalanların parmak izini (dHash) kaydeder.
+    # Neden burada: Bölmeden ÖNCE yapılmalı; yoksa bozuk görüntü test'e düşüp sonucu bozar.
+    elle = elle_elenenleri_oku()
+    kalan = []
+    for kayit in kayitlar:
+        if kayit["ozgun_ad"] in elle:
+            sayac["elenen_elle_liste"] += 1
+            continue
+        renkli = goruntu_oku(kayit["resim_yolu"])
+        if renkli is None:
+            sayac["elenen_okunamayan"] += 1
+            continue
+        gri = cv2.cvtColor(renkli, cv2.COLOR_BGR2GRAY)
+        if yapay_blok_var_mi(gri):
+            sayac["elenen_yapay_blok"] += 1
+            continue
+        kayit["karma"] = fark_karmasi(gri)
+        kalan.append(kayit)
+    return kalan
+
+
+def sahne_gruplarini_olustur(kayitlar, sayac):
+    # Ne yapar: Parmak izi birbirine yakın görüntüleri aynı sahne grubunda toplar.
+    # Neden burada: Aynı sahnenin kareleri hem train'de hem test'te olursa model sahneyi
+    #               ezberler, test başarısı sahte yüksek çıkar. Grup bölünmez birim olur.
+    numaralar = benzer_gruplar([k["karma"] for k in kayitlar], BENZERLIK_ESIGI)
+    gruplar = defaultdict(list)
+    for kayit, no in zip(kayitlar, numaralar):
+        gruplar[no].append(kayit)
+    gruplar = list(gruplar.values())
+
+    cok_uyeli = [g for g in gruplar if len(g) > 1]
+    sayac["sahne_grubu_2+_goruntulu"] = len(cok_uyeli)
+    sayac["sahne_grubundaki_goruntu"] = sum(len(g) for g in cok_uyeli)
+    sayac["en_buyuk_sahne_grubu"] = max(len(g) for g in gruplar)
+    return gruplar
+
+
+# ----------------------------------------------------------------------------
+# 4) GRUP BAZLI TABAKALI BÖLME
+# ----------------------------------------------------------------------------
+def tabaka_anahtari(grup):
+    # Ne yapar: Gruptaki en nadir sınıfı döndürür (ezik varsa "ezik", yoksa ıslak...).
+    # Neden burada: Grupları bu anahtara göre ayırıp her birini ayrı bölünce,
     #               nadir sınıflar da her bölüme (özellikle test'e) düşer.
-    mevcut = siniflari(kayit)
+    mevcut = set()
+    for kayit in grup:
+        mevcut |= siniflari(kayit)
     for sinif in NADIRLIK_SIRASI:
         if sinif in mevcut:
             return sinif
     return "etiketsiz"
 
 
-def tabakali_bol(kayitlar):
-    gruplar = defaultdict(list)
-    for kayit in kayitlar:
-        gruplar[tabaka_anahtari(kayit)].append(kayit)
+def tabakali_bol(gruplar):
+    # Ne yapar: Her tabakada grupları karıştırır, büyükten küçüğe her grubu
+    #           "hedef oranına en uzak kalan" bölüme verir.
+    # Neden böyle: Bir grup bölünemediği için oranlar tam %70/20/10 tutmayabilir; bu yöntem
+    #              grupları bölmeden oranlara olabildiğince yaklaşır.
+    tabakalar = defaultdict(list)
+    for grup in gruplar:
+        tabakalar[tabaka_anahtari(grup)].append(grup)
 
     rastgele = random.Random(RASTGELE_TOHUM)
-    for anahtar in sorted(gruplar):
-        grup = sorted(gruplar[anahtar], key=lambda k: k["ozgun_ad"])  # karıştırmadan önce sabit sıra
-        rastgele.shuffle(grup)
-        n_train = round(len(grup) * BOLME_ORANLARI["train"])
-        n_valid = round(len(grup) * BOLME_ORANLARI["valid"])
-        for i, kayit in enumerate(grup):
-            if i < n_train:
-                kayit["bolum"] = "train"
-            elif i < n_train + n_valid:
-                kayit["bolum"] = "valid"
-            else:
-                kayit["bolum"] = "test"
+    for anahtar in sorted(tabakalar):
+        tabaka = sorted(tabakalar[anahtar], key=lambda g: min(k["ozgun_ad"] for k in g))  # sabit başlangıç sırası
+        rastgele.shuffle(tabaka)
+        tabaka.sort(key=len, reverse=True)      # büyük gruplar önce yerleşsin (eşit boyda karışık sıra korunur)
+
+        toplam = sum(len(g) for g in tabaka)
+        dolu = {bolum: 0 for bolum in BOLME_ORANLARI}
+        for grup in tabaka:
+            bolum = max(BOLME_ORANLARI, key=lambda b: BOLME_ORANLARI[b] * toplam - dolu[b])
+            for kayit in grup:
+                kayit["bolum"] = bolum
+            dolu[bolum] += len(grup)
 
 
 # ----------------------------------------------------------------------------
-# 4) YAZMA
+# 5) YAZMA
 # ----------------------------------------------------------------------------
 def koli_eksik_mi(kayit):
     # Koli etiketi yok AMA görüntü kaynakta boş değildi -> içinde etiketlenmemiş koli var.
@@ -291,7 +362,9 @@ def main():
     sayac["okunan_goruntu"] = len(kayitlar)
 
     kayitlar = tekrarlari_ayikla(kayitlar, sayac)
-    tabakali_bol(kayitlar)
+    kayitlar = bozuklari_ele(kayitlar, sayac)
+    gruplar = sahne_gruplarini_olustur(kayitlar, sayac)
+    tabakali_bol(gruplar)
     for kayit in kayitlar:
         kayit_yaz(kayit)
     sayac["koli_eksik_goruntu"] = sum(1 for k in kayitlar if koli_eksik_mi(k))

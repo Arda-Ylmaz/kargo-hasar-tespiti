@@ -40,7 +40,7 @@ koli yüzeyine oranına göre hasarı **hafif / orta / ağır** olarak derecelen
     sayılmaz, kullanılabilir. Şiddet derecesi eşik kuralıyla hesaplanır; öğrenen bir
     sınıflandırıcı yoktur. Şablon 1'deki H2 hedefi değişmeden geçerli.
 - Haftalık ilerleme raporu (Şablon 2), 1–2 sayfa, kanıtlı (GitHub commit, ekran görüntüsü).
-- [DOLDUR — final sunum süresi, rapor formatı, değerlendirme kriterleri]
+- [DOLDUR — final sunum süresi, rapor formatı, değerlendirme kriterleri] → hocaya sorulacak
 
 ## 6. Açık Konular / Riskler
 - Ezik renk değil şekil bozulması → HSV eşiklemesi zayıf kalabilir; tür bazlı maske stratejisi.
@@ -49,4 +49,15 @@ koli yüzeyine oranına göre hasarı **hafif / orta / ağır** olarak derecelen
 - %10 / %30 eşiklerinin gerekçesi → 20 test görüntüsüyle kalibrasyon.
 - Kendi ıslak çekimi yok → özgünlük 3. madde zayıfladı; yerine "çok kaynaklı birleştirilmiş veri + çokgen maskelerle piksel düzeyi doğrulama" vurgulanacak.
 - H3 kalibrasyonu: ana setteki çokgen maskelerden gerçek hasar oranı hesaplanır.
-- Açık veri kümesinin adı: [DOLDUR]
+- Açık veri kümeleri (Roboflow Universe, CC BY 4.0): SpecialTopic "Parcel Damage Detection (Parcel, Tear, Wet)",
+  YOLO "Dataset_puncture_1", box "box Dataset" (yalnızca ezik), ThanhNgan "BOX Dataset" — bağlantılar `README.md`'de.
+
+## 7. H4 Ek Özellikleri (öğrenci kararı 04.12.2026 — hocaya sorulacak)
+| Özellik | İçerik | Not |
+|---|---|---|
+| Hasar kanıt raporu (PDF) | İşaretli fotoğraf, hasar türleri, oran, derece, rapor no, tarih + **QR kod** (rapor bilgileri) + uyarı notu ("ön değerlendirmedir, resmi ekspertiz değildir") | Görünür SHA-256 parmak izi yok (öğrenci tercihi) |
+| Teslim öncesi / sonrası karşılaştırma | Gönderici ve alıcı fotoğrafları ayrı ayrı analiz edilir, raporda yan yana: "gönderimde %0 → teslimde %23" | Özgünlük katkısı (uygulama düzeyinde) |
+| Barkod / takip no okuma | Etiketteki barkod OpenCV ile okunur; iki fotoğrafın aynı koli olduğunu bağlar | Okunamazsa elle giriş |
+| ~~Şikâyet metni taslağı~~ | — | Şimdilik çıkarıldı (04.12.2026) |
+
+Hocaya sorulacak: kanıt raporu + teslim öncesi/sonrası karşılaştırma (barkod okuma karşılaştırmanın parçası).

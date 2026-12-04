@@ -7,7 +7,9 @@ sunum_notlari.md
 .claude/
 
 # --- Veri: görüntüler büyük (~260 MB) ve kaynağından indirilebilir (README'ye bak)
-veri/ham/
+veri/*
+!veri/elle_elenenler.txt
+!veri/birlesik/
 veri/birlesik/*
 !veri/birlesik/dagilim.md
 

@@ -1,0 +1,5 @@
+# Gözle doğrulanarak elenen görüntüler (özgün ad # neden)
+# src/birlestir.py bu listedeki görüntüleri birleşik kümeye almaz.
+firc_zhihe_122_jpg   # tuz-biber gürültüsü (veri artırma kalıntısı)
+firc_zhihe_141_jpg   # tuz-biber gürültüsü (veri artırma kalıntısı)
+firc_zhihe_1908_jpg  # tuz-biber gürültüsü (veri artırma kalıntısı)

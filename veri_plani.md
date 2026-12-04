@@ -37,33 +37,37 @@ piksel düzeyinde doğruluğunu (IoU) ölçmek için "gerçek cevap" olarak kull
 (kümeler arası 81 ortak fotoğraf) → **894 eğitime hazır** (617/182/95) + **612 `koli_eksik/`** (437/119/56) ·
 `cokgen/` = 1.105 çokgen etiket dosyası (H3 referansı) · ayrıntı: `veri/birlesik/dagilim.md`
 - ⚠️ Ezik görüntülerinin çoğu (227/275) `koli_eksik/` içinde → ezik başarısı yarı otomatik etiketlemeye bağlı.
-- [ ] ThanhNgan gri bloklu/bozuk görüntüleri: piksel okuma gerektirir → OpenCV kurulunca ayıklanacak.
+- ✅ **Temizlik (04.12.2026, `src/goruntu_kontrol.py`):** 2 yapay siyah bloklu görüntü (biri ekran görüntüsü arayüz şeridi),
+  3 tuz-biber gürültülü görüntü (`veri/elle_elenenler.txt`, gözle doğrulandı). Beklenen "gri bloklu" görüntü bulunmadı.
+- ⚠️ **Sahne sızıntısı bulundu ve çözüldü:** ezik kümesindeki `01GPE…` görüntülerinden 233'ü aynı depo kamerasının
+  aynı paleti çektiği kareler (ezik görüntülerinin ~146'sı). dHash (Hamming ≤ 8) ile 32 sahne grubu → **grup bazlı bölme**.
+  Güncel: 1.501 görüntü = 892 etiketi tam (595/198/99) + 609 `koli_eksik/` (455/103/51); bölümler arası benzer çift: 0.
+  Etiketi tam kümede train'de yalnızca 18 ezik görüntüsü var → ezik için yarı otomatik etiketleme şart.
 - ⚠️ Koli etiketsiz görseller yakın çekim DEĞİL (depo CCTV, beyaz fonlu stok foto) → "koli = tüm görüntü" varsayımı geçersiz.
-  Karar gerekli: elle koli etiketleme / yarı otomatik etiketleme (önce ana setle eğit, koliyi model önersin, kontrol et).
+  ✅ Çözüm: yarı otomatik etiketleme (1. eğitim koliyi önerir → `src/oneri_kontrol.py` ile elle kontrol).
 
 **Sınıf eşleme (birleştirme kodunda):** parcel/box/BOX/Normal → koli · dent/Dent/crushed → ezik ·
 Tear/tear/ripped → yirtik · Wet → islak · hole/Hole/open/shrunken-corner/object/0–3 → AT.
-**Dikkat:** Yakın çekim hasar fotoğraflarında (ör. `sobek-*`) koli etiketi yok → birleştirmede karar verilecek
-(seçenek: koli = tüm görüntü).
+Yakın çekim hasar fotoğraflarındaki (ör. `sobek-*`) eksik koli etiketleri de yarı otomatik etiketlemeyle tamamlanıyor.
 
-## Adımlar (öğrenci Roboflow'da yapar)
+## Adımlar (uygulanan yol)
+> İlk plan tüm kümeleri Roboflow'da tek projede birleştirmekti; bunun yerine kümeler ayrı ayrı
+> indirilip birleştirme Python koduyla yapıldı (sınıf eşleme, kopya ayıklama ve bölme kodda tekrarlanabilir).
 - [x] Roboflow hesabı
-- [ ] Yeni boş proje: `kargo-hasar` (Object Detection), sınıflar: koli, ezik, yirtik, islak
-- [ ] Ana set: aç → Images → tümünü seç → **Clone Images** → `kargo-hasar`
-- [ ] Ezik seti: Images'ta `class:dent` filtrele → ~300–400 görsel seç → Clone → `kargo-hasar`
-- [ ] Ek set: aynı şekilde, bozuk/gri bloklu görselleri atla
-- [ ] Classes sayfasında birleştir/yeniden adlandır (parcel/BOX/box→koli, Tear→yirtik, Wet→islak, dent/Dent→ezik); gereksizleri sil
-- [ ] Kendi fotoğraflarını yükle ve etiketle (B bölümü)
-- [ ] Generate Version: Train/Valid/Test %70/%20/%10, Resize 640, augmentation şimdilik YOK
-- [ ] Export → **YOLOv8** → zip indir → klasöre koy (`veri/` altına açacağız)
-- [ ] Sınıf başına örnek sayılarını buraya yaz
+- [x] 3 proje hazırlandı (`kargo-ana-set`, `kargo-ezik-set` Fork; `kargo-hasar` Clone) — A bölümü tablosu
+- [x] YOLOv8 biçiminde indirildi (Auto-Orient, 1024 içine sığdır, artırma yok) → `veri/ham/`
+- [x] Sınıf eşleme + çokgen→kutu + kopya ayıklama → `src/birlestir.py`
+- [x] Bozuk görüntü ayıklama + sahne grupları → `src/goruntu_kontrol.py`
+- [x] Grup bazlı tabakalı bölme %70/%20/%10 (tohum 42)
+- [ ] 609 `koli_eksik/` görüntünün koli kutuları: öneriler hazır, elle kontrol sürüyor
+- [x] Sınıf başına örnek sayıları (aşağıda, tüm 1.501 görüntü; koli sayısı yalnızca etiketi tam kümeden)
 
-| Sınıf | Görsel sayısı | Etiket sayısı |
+| Sınıf | Görsel sayısı | Etiket (nesne) sayısı |
 |---|---|---|
-| koli | | |
-| ezik | | |
-| yirtik | | |
-| islak | | |
+| koli | 890 (+609 görüntü kontrol bekliyor) | 1.237 (+ onaylanacak kutular) |
+| ezik | 275 | 316 |
+| yirtik | 689 | 1.793 |
+| islak | 247 | 757 |
 
 ## B) Islak sınıfı — KENDİ ÇEKİM YOK (02.12.2026 kararı), açık kaynaklardan ayıklanacak
 | Kaynak | Islak | Not |
@@ -73,13 +77,14 @@ Tear/tear/ripped → yirtik · Wet → islak · hole/Hole/open/shrunken-corner/o
 | [abdul-rahman – package damage detection](https://universe.roboflow.com/abdul-rahman-auf-azhar/package-damage-detection-rf5t2) | var (359 görselin bir kısmı) | Koli etiketi YOK → koli kutularını elle ekle; lisansı kontrol et |
 | [CSC649 – Damage Parcel](https://universe.roboflow.com/csc649-w35fl/damage-parcel) | var | Lisans belirsiz → lisans yoksa KULLANMA |
 
-- [ ] Her kaynakta `class:Wet` filtrele, net ıslak lekesi olanları seç (bulanık/şüpheli olanları at)
-- [ ] Koli etiketi eksik görsellere `koli` kutusu ekle (eksik etiket = model koliyi arka plan sanar)
-- [ ] Hedef: en az ~150 ıslak görsel (sınıf dengesi için)
+- [x] Islak görüntüler ana set + ThanhNgan + Dataset_puncture_1'den alındı (abdul-rahman ve CSC649 kullanılmadı)
+- [ ] Koli etiketi eksik görsellere `koli` kutusu ekle (eksik etiket = model koliyi arka plan sanar) → yarı otomatik etiketleme sürüyor
+- [x] Hedef: en az ~150 ıslak görsel (sınıf dengesi için) → 247 görsel
 - [ ] H3 kalibrasyonu: ana setteki çokgenlerden gerçek oran = ıslak çokgen alanı / koli çokgen alanı
-- [ ] Hocaya bildir: öneri formundaki "kendi çekilen ~50 ıslak fotoğraf" maddesi değişti (1. hafta raporunun Sorunlar bölümünde soruldu)
+- [x] Hocaya bildir: öneri formundaki "kendi çekilen ~50 ıslak fotoğraf" maddesi değişti (1. hafta raporunun Sorunlar bölümünde soruldu)
 
 ## Kaynakçaya eklenecek (CC BY 4.0 atıf zorunlu)
 - SpecialTopic, "Parcel Damage Detection (Parcel, Tear, Wet) Dataset," Roboflow Universe, 2026.
 - box, "box Dataset," Roboflow Universe.
 - ThanhNgan, "BOX Dataset," Roboflow Universe, 2026.
+- YOLO, "Dataset_puncture_1 Dataset," Roboflow Universe. (⚠️ öneri formu v2 kaynakçasında yok → final raporda ekle)
