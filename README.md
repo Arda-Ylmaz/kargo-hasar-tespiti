@@ -33,7 +33,7 @@ Fotoğraf → YOLOv8 (koli, ezik, yırtık, ıslak kutuları)
 
 ```
 src/                 Python kodları
-  birlestir.py       3 Roboflow kümesini tek YOLOv8 kümesinde birleştirir
+  birlestir.py       4 açık kümeyi (3 Roboflow projesi) tek YOLOv8 kümesinde birleştirir
   goruntu_kontrol.py OpenCV kontrolleri: yapay blok tespiti, dHash ile benzer görüntü grupları
   oneri_kontrol.py   1. modelin koli önerilerini elle onaylama/düzeltme aracı (yarı otomatik etiketleme)
 veri/ham/            Roboflow'dan indirilen kümeler (depoda yok)
