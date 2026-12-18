@@ -1,0 +1,7 @@
+model;test;mAP50;koli;ezik;yirtik;islak
+egitim1 (v8n, 892);yeni test (150);0.431;0.903;0.105;0.396;0.321
+egitim1 (v8n, 892);eski test (99);0.470;0.886;0.222;0.494;0.280
+egitim2a (v8n, tam);yeni test (150);0.471;0.895;0.205;0.385;0.397
+egitim2a (v8n, tam);eski test (99);0.487;0.883;0.217;0.443;0.404
+egitim2b (v8s, tam);yeni test (150);0.491;0.895;0.219;0.380;0.469
+egitim2b (v8s, tam);eski test (99);0.529;0.884;0.351;0.429;0.453

@@ -2,6 +2,7 @@
 *.docx
 ~$*
 CLAUDE.md
+Durum.txt
 kavram_rehberi.md
 sunum_notlari.md
 ilerleme_gunlugu.md
@@ -25,4 +26,6 @@ __pycache__/
 venv/
 
 # --- Analiz çıktıları (veri kümesinden türetilmiş görseller, yerelde üretilir)
-sonuclar/
+sonuclar/*
+# 2. eğitim karşılaştırma tablosu küçük ve sonuç kanıtı → depoda
+!sonuclar/egitim2/
