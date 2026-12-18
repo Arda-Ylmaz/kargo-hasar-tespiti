@@ -29,6 +29,25 @@ Fotoğraf → YOLOv8 (koli, ezik, yırtık, ıslak kutuları)
 İlerleme: [`ilerleme_gunlugu.md`](ilerleme_gunlugu.md) · Ayrıntılı plan: [`proje_detay.md`](proje_detay.md),
 [`veri_plani.md`](veri_plani.md)
 
+## Sonuçlar
+
+### H3 — Hasar şiddeti derecesi ✅
+Test bölümündeki 87 hasarlı kolide, hesaplanan derece (hafif/orta/ağır) ile çokgen
+maskelerden çıkan gerçek derece **%77** uyuştu (hedef ≥ %75). Eşik yöntemi train+valid
+üzerinde seçildi: global eşik (T=15) %79,6 · Otsu %67,6 · Otsu testte %64,4.
+
+### H2 — YOLO tespiti (test mAP@0,5)
+| Model | Veri | Yeni test (150) | Eski test (99) | koli | ezik | yırtık | ıslak |
+|---|---|---|---|---|---|---|---|
+| Eğitim 1 — YOLOv8n | 892 görüntü | 0,431 | 0,470 | 0,903 | 0,105 | 0,396 | 0,321 |
+| Eğitim 2a — YOLOv8n | tam veri (1.501) | 0,471 | 0,487 | 0,895 | 0,205 | 0,385 | 0,397 |
+| Eğitim 2b — YOLOv8s | tam veri (1.501) | **0,491** | **0,529** | 0,895 | 0,219 | 0,380 | 0,469 |
+
+Sınıf sütunları yeni test kümesine aittir. Hedef (≥ 0,60) henüz tutmadı; en zayıf sınıf
+**ezik**: train'deki ezik kutularının çoğu tek bir depo kamerasından, test ezikleri ise yakın
+çekim koli fotoğraflarından geliyor (dağılım farkı). Tablo:
+[`sonuclar/egitim2/karsilastirma_egitim2.csv`](sonuclar/egitim2/karsilastirma_egitim2.csv)
+
 ## Klasör yapısı
 
 ```
@@ -36,6 +55,11 @@ src/                 Python kodları
   birlestir.py       4 açık kümeyi (3 Roboflow projesi) tek YOLOv8 kümesinde birleştirir
   goruntu_kontrol.py OpenCV kontrolleri: yapay blok tespiti, dHash ile benzer görüntü grupları
   oneri_kontrol.py   1. modelin koli önerilerini elle onaylama/düzeltme aracı (yarı otomatik etiketleme)
+  oneri_on_eleme.py  depo kamerası karelerinde kural tabanlı öneri eleme
+  oneri_onizleme.py  önerileri kutulu önizleme sayfalarına dizer
+  oneri_karar_uygula.py  görsel kontrol kararlarını onay dosyalarına çevirir
+  tam_veri_olustur.py    onaylı koli kutularıyla 2. eğitimin tam veri kümesini üretir
+  hasar_siddet.py    H3: HSV + eşikleme + morfoloji ile hasar oranı ve derecesi
 veri/ham/            Roboflow'dan indirilen kümeler (depoda yok)
 veri/birlesik/       birlestir.py çıktısı (depoda yalnızca dagilim.md var)
 veri/elle_elenenler.txt  gözle doğrulanıp elenen görüntüler
