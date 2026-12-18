@@ -29,6 +29,7 @@ PROJE_KOKU = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GORUNTU_KLASORU = os.path.join(PROJE_KOKU, "veri", "birlesik", "koli_eksik")        # {bolum}/images/
 ONERI_KLASORU = os.path.join(PROJE_KOKU, "veri", "sonuc_egitim1", "koli_onerileri")  # {bolum}/{ad}.txt
 ONAY_KLASORU = os.path.join(PROJE_KOKU, "veri", "koli_onaylari")                     # çıktı: {bolum}/{ad}.txt
+ELENMIS_KLASORU = os.path.join(PROJE_KOKU, "veri", "koli_onerileri_elenmis")         # oneri_on_eleme.py çıktısı
 BOLUMLER = ["train", "valid", "test"]
 
 KOLI_SINIF_NO = 0
@@ -100,8 +101,12 @@ def onay_yolu(bolum, ad):
 def kutulari_yukle(bolum, ad):
     # Ne yapar: Daha önce onaylandıysa onaylı kutuları, yoksa model önerilerini getirir.
     # Neden: "B" ile geri dönünce ya da ertesi gün devam edince senin kararın kaybolmasın.
+    # Sıra: onaylı kutular > kurala göre elenmiş öneriler (oneri_on_eleme.py) > modelin ham önerileri
     if os.path.exists(onay_yolu(bolum, ad)):
         return onerileri_oku(onay_yolu(bolum, ad))
+    elenmis = os.path.join(ELENMIS_KLASORU, bolum, ad + ".txt")
+    if os.path.exists(elenmis):
+        return onerileri_oku(elenmis)
     return onerileri_oku(os.path.join(ONERI_KLASORU, bolum, ad + ".txt"))
 
 
@@ -293,7 +298,7 @@ def main():
             yuklu_sira = sira
 
         bitti = sum(os.path.exists(onay_yolu(b, a)) for b, a, _ in gorevler)
-        bilgi = [f"[{sira + 1}/{len(gorevler)}] {bolum}   onaylanan: {bitti}   kutu: {len(durum.kutular)}",
+        bilgi = [f"[#{sira + 1}] {bolum}   kalan: {len(gorevler) - bitti}   kutu: {len(durum.kutular)}",
                  "Bosluk=onayla  surukle=ciz  sag tik=sil  Z=geri al  B=onceki  Q=cik"]
         cizilen = (durum.baslangic, durum.anlik) if durum.baslangic else None
         cv2.imshow(PENCERE_ADI, ekrani_ciz(goruntu, durum.kutular, bilgi, cizilen))
@@ -303,7 +308,9 @@ def main():
             break
         if tus in (32, 13):                      # Boşluk / Enter → onayla
             onaylari_yaz(onay_yolu(bolum, ad), durum.kutular)
-            sira += 1
+            # Sonraki ONAYLANMAMIŞ görüntüye atla (ön kontrolde onaylananları tekrar gösterme)
+            sira = next((i for i in range(sira + 1, len(gorevler))
+                         if not os.path.exists(onay_yolu(*gorevler[i][:2]))), len(gorevler))
         elif tus in (ord("z"), ord("Z")) and durum.gecmis:
             durum.kutular = durum.gecmis.pop()
         elif tus in (ord("b"), ord("B")) and sira > 0:
