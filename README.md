@@ -26,7 +26,7 @@ Fotoğraf → YOLOv8 (koli, ezik, yırtık, ıslak kutuları)
 | H3 | HSV + eşikleme + morfoloji ile şiddet derecesi | 20 elle derecelenmiş görüntüde ≥ %75 uyum |
 | H4 | Basit arayüz | Çalışan prototip |
 
-İlerleme: [`ilerleme_gunlugu.md`](ilerleme_gunlugu.md) · Ayrıntılı plan: [`proje_detay.md`](proje_detay.md),
+Ayrıntılı plan: [`proje_detay.md`](proje_detay.md),
 [`veri_plani.md`](veri_plani.md)
 
 ## Sonuçlar
@@ -35,6 +35,9 @@ Fotoğraf → YOLOv8 (koli, ezik, yırtık, ıslak kutuları)
 Test bölümündeki 87 hasarlı kolide, hesaplanan derece (hafif/orta/ağır) ile çokgen
 maskelerden çıkan gerçek derece **%77** uyuştu (hedef ≥ %75). Eşik yöntemi train+valid
 üzerinde seçildi: global eşik (T=15) %79,6 · Otsu %67,6 · Otsu testte %64,4.
+
+Kanıt: [`sonuclar/h3/test_global_oranlar.csv`](sonuclar/h3/test_global_oranlar.csv) ve
+[`sonuclar/h3/ornekler/`](sonuclar/h3/ornekler/) (ara adım panelleri: kutu → V kanalı → fark → eşik → morfoloji → oran).
 
 ### H2 — YOLO tespiti (test mAP@0,5)
 | Model | Veri | Yeni test (150) | Eski test (99) | koli | ezik | yırtık | ıslak |
