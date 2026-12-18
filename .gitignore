@@ -23,3 +23,6 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+
+# --- Analiz çıktıları (veri kümesinden türetilmiş görseller, yerelde üretilir)
+sonuclar/
