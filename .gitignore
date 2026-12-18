@@ -37,3 +37,8 @@ sonuclar/h3/*
 sonuclar/h3/ornekler/*
 !sonuclar/h3/ornekler/test_islak_orta_kargo-ana-set__-2023-01-16-7-24-17_png_j.jpg
 !sonuclar/h3/ornekler/test_yirtik_agir_kargo-ana-set__-2023-01-13-11-10-19_png_.jpg
+# Uçtan uca akış kanıtı: test sonuçları + 6 örnek çizim
+!sonuclar/uctan_uca/
+sonuclar/uctan_uca/*
+!sonuclar/uctan_uca/test_uctan_uca.csv
+!sonuclar/uctan_uca/ornekler/
