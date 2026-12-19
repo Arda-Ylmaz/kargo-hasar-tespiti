@@ -199,12 +199,15 @@ def derece(oran_yuzde):
 # ----------------------------------------------------------------------------
 # KOLİ BAŞINA HESAP
 # ----------------------------------------------------------------------------
-def koli_hasar_orani(v, koli, hasarlar, yontem=ESIK_YONTEMI, global_esik=GLOBAL_ESIK):
+def koli_hasar_orani(v, koli, hasarlar, yontem=ESIK_YONTEMI, global_esik=GLOBAL_ESIK, v_ref=None):
     # Ne yapar: Bir koli için birleşik hasar maskesini ve hasar oranını (%) hesaplar.
     # Dönüş: oran, koli boyutlu maske, adım adım ara görüntüler (sunum görseli için).
+    # v_ref: verilmezse bu hasar kutularının dışından hesaplanır; uçtan uca akış kutuyu küçültünce
+    #   referansı orijinal (büyük) kutunun dışından almak için dışarıdan verir.
     x1, y1, x2, y2 = koli
     koli_maskesi = np.zeros((y2 - y1, x2 - x1), dtype=np.uint8)
-    v_ref = saglam_referans(v, koli, hasarlar)
+    if v_ref is None:
+        v_ref = saglam_referans(v, koli, hasarlar)
     ara = []
     for sinif, hx1, hy1, hx2, hy2 in hasarlar:
         kirpik = v[hy1:hy2, hx1:hx2]
