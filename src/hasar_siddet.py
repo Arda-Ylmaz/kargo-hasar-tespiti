@@ -187,6 +187,19 @@ def morfoloji(maske):
     return cv2.morphologyEx(acilmis, cv2.MORPH_CLOSE, kapama_elemani)
 
 
+def kutu_ara_adimlari(goruntu, kutu, v_ref, yontem=ESIK_YONTEMI, global_esik=GLOBAL_ESIK):
+    # Ne yapar: TEK hasar kutusu için ara çıktıları döner: renkli kırpık, ham V, Gauss sonrası V,
+    #   |V - V_ref| farkı, eşik maskesi, morfoloji sonrası maske (arayüz / sunum görseli için).
+    # Neden ayrı fonksiyon: koli_hasar_orani'nin sonucu değişmesin; burada AYNI adım fonksiyonları
+    #   (parlaklik_kanali, hasar_maskesi, morfoloji) çağrılır, yalnızca ara görüntüler saklanır.
+    x1, y1, x2, y2 = kutu
+    v_ham = cv2.cvtColor(goruntu, cv2.COLOR_BGR2HSV)[:, :, 2]
+    v_gauss = parlaklik_kanali(goruntu)[y1:y2, x1:x2]
+    ham_maske, fark, esik = hasar_maskesi(v_gauss, v_ref, yontem, global_esik)
+    return {"renkli": goruntu[y1:y2, x1:x2], "v": v_ham[y1:y2, x1:x2], "gauss": v_gauss, "fark": fark,
+            "esik": esik, "ham": ham_maske, "temiz": morfoloji(ham_maske), "v_ref": v_ref}
+
+
 def derece(oran_yuzde):
     # Ne yapar: Oranı kural tabanlı eşiklerle dereceye çevirir. (Öğrenen bir model YOK.)
     if oran_yuzde < HAFIF_UST_SINIR:

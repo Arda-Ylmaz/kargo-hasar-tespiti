@@ -26,7 +26,7 @@ import hasar_siddet
 from goruntu_kontrol import goruntu_oku
 from hasar_siddet import (KOLI_SINIF_NO, SINIF_ADLARI, alan, cokgen_maskesi, degerlendirilecekler, derece,
                           gercek_oran, goruntu_yaz, hasarlari_kolilere_ata, kesisim, koli_hasar_orani,
-                          kutulari_oku, parlaklik_kanali, saglam_referans)
+                          kutu_ara_adimlari, kutulari_oku, parlaklik_kanali, saglam_referans)
 
 # ----------------------------------------------------------------------------
 # SABİTLER
@@ -282,6 +282,19 @@ def tahmin_et(resim_yolu, model=None, ayar=None):
     return disari, mesaj(sonuclar), ciz(goruntu, sonuclar)
 
 
+def ara_adimlar(resim_yolu, kayit, hasar_no):
+    # Ne yapar: tahmin_et'in döndürdüğü bir kolinin `hasar_no`'ncu hasar kutusu için ara görüntüleri verir.
+    # Neden: Arayüz hesap yapmasın; şiddet hesabında kullanılan AYNI kutu (küçültülmüş) ve AYNI V_ref kullanılır.
+    goruntu = goruntu_oku(resim_yolu)
+    hasar = kayit["hasarlar"][hasar_no]
+    adimlar = kutu_ara_adimlari(goruntu, hasar["hesap_kutusu"], kayit["v_ref"])
+    adimlar["tur"] = hasar["tur"]
+    return adimlar
+
+
+# ----------------------------------------------------------------------------
+# DEĞERLENDİRME
+# ----------------------------------------------------------------------------
 def tahminleri_onbellekle(bolum, model):
     # Ne yapar: Bölümdeki her görüntü için YOLO'yu BİR KEZ çalıştırıp ham kutuları saklar.
     # Neden: Ayar taramasında eşik/kural değişir ama model çıktısı değişmez; tekrar çalıştırmak gereksiz.

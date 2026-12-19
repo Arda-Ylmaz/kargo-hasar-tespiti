@@ -43,3 +43,11 @@ sonuclar/h3/ornekler/*
 sonuclar/uctan_uca/*
 !sonuclar/uctan_uca/test_uctan_uca.csv
 !sonuclar/uctan_uca/ornekler/
+!sonuclar/h4/
+# Kolisiz arayüz denemesi için Windows örnek fotoğrafı (Microsoft'a ait; depoya girmez)
+test_gorselleri/kolisiz_ornek.jpg
+# Aynı fotoğrafı içeren arayüz ekran görüntüsü de yerelde kalır
+sonuclar/h4/arayuz_kolisiz.png
+
+# Rapor PDF çıktıları da açık depoya girmez
+raporlar/*.pdf
