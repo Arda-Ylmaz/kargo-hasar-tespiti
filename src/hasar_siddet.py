@@ -33,7 +33,10 @@ from goruntu_kontrol import goruntu_oku
 # SABİTLER
 # ----------------------------------------------------------------------------
 PROJE_KOKU = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERI_KLASORU = os.path.join(PROJE_KOKU, "veri", "birlesik")
+# Temiz etiketler: sahte "parcel" koli kutuları ayıklanmış kopya (src/sahte_koli_temizle.py).
+# Eski (kirli) etiketlerle ölçmek için: --veri birlesik
+VARSAYILAN_VERI = "birlesik_h3_temiz"
+VERI_KLASORU = os.path.join(PROJE_KOKU, "veri", VARSAYILAN_VERI)
 CIKTI_KLASORU = os.path.join(PROJE_KOKU, "sonuclar", "h3")
 
 SINIF_ADLARI = ["koli", "ezik", "yirtik", "islak"]
@@ -44,7 +47,9 @@ GAUSS_KERNEL = 5                # 5x5 Gauss: karton dokusunu yumuşatır, kenarl
 
 # Eşikleme
 ESIK_YONTEMI = "global"         # "global" (seçilen) veya "otsu" (karşılaştırma). Gerekçe: kavram_rehberi.md §8b
-GLOBAL_ESIK = 15                # |V - V_ref| > 15 -> hasar. train+valid kalibrasyonunda en iyi derece uyumu
+# |V - V_ref| > T -> hasar. Neden 30: temiz etiketlerle train+valid kalibrasyonunda en iyi (%80,6; valid tek başına %76,6).
+#   Kirli etiketlerde 15 seçilmişti: sahte "koli" kutuları hasarın kendisi olduğu için küçük eşik orada avantajlıydı.
+GLOBAL_ESIK = 30
 MIN_REFERANS_ORANI = 0.05       # hasarsız kısım koli alanının %5'inden azsa referans = tüm koli medyanı
 
 # Morfoloji
@@ -56,7 +61,7 @@ HAFIF_UST_SINIR = 10.0          # oran < %10  -> hafif
 ORTA_UST_SINIR = 30.0           # %10 - %30   -> orta, üstü -> ağır
 
 # Kalibrasyonda denenecek global eşikler
-KALIBRASYON_ADAYLARI = [5, 10, 15, 20, 25, 30]
+KALIBRASYON_ADAYLARI = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50]
 
 DERECELER = ["hafif", "orta", "agir"]
 
@@ -397,7 +402,10 @@ def main():
     ayrac.add_argument("--ornek", type=int, default=0, help="kaydedilecek adım adım örnek sayısı")
     ayrac.add_argument("--kalibre", action="store_true", help="eşik yöntemlerini train+valid'de karşılaştır")
     ayrac.add_argument("--yontem", default=ESIK_YONTEMI, choices=["global", "otsu"])
+    ayrac.add_argument("--veri", default=VARSAYILAN_VERI, help="veri/ altındaki klasör (eski etiketler: birlesik)")
     arg = ayrac.parse_args()
+    global VERI_KLASORU
+    VERI_KLASORU = os.path.join(PROJE_KOKU, "veri", arg.veri)
 
     if arg.kalibre:
         kalibre_et()
@@ -407,7 +415,7 @@ def main():
     sonuc_yazdir(f"{arg.bolum} ({arg.yontem})", satirlar)
 
     os.makedirs(CIKTI_KLASORU, exist_ok=True)
-    csv_yolu = os.path.join(CIKTI_KLASORU, f"{arg.bolum}_{arg.yontem}_oranlar.csv")
+    csv_yolu = os.path.join(CIKTI_KLASORU, f"{arg.bolum}_{arg.yontem}_oranlar{'' if arg.veri == VARSAYILAN_VERI else '_' + arg.veri}.csv")
     with open(csv_yolu, "w", newline="", encoding="utf-8-sig") as f:   # -sig: Excel Türkçe karakteri doğru açsın
         yazici = csv.DictWriter(f, fieldnames=list(satirlar[0].keys()), delimiter=";")
         yazici.writeheader()

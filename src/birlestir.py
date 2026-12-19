@@ -41,6 +41,10 @@ BENZERLIK_ESIGI = 8
 HEDEF_SINIFLAR = ["koli", "ezik", "yirtik", "islak"]
 
 # Kaynak kümedeki ad -> bizim sınıf adı. Burada OLMAYAN sınıflar atılır (hole, open...).
+# DİKKAT (18.12.2026'da bulundu): kargo-ana-set'te her hasar için, çokgenin yanında aynı koordinatlarda
+#   bir "parcel" dikdörtgeni de var. "parcel" -> koli eşlemesi bu yüzden hasarlı kolinin İÇİNDE hasar
+#   boyutlu sahte koli kutuları üretir (238 kutu, 128 görüntü). Eşleme değiştirilmedi; sahte kutular
+#   sonradan src/sahte_koli_temizle.py ile ayıklanır (veri/birlesik_temiz, veri/birlesik_h3_temiz).
 SINIF_ESLEME = {
     "parcel": "koli", "box": "koli", "BOX": "koli", "Normal": "koli",
     "dent": "ezik", "Dent": "ezik", "crushed": "ezik",
