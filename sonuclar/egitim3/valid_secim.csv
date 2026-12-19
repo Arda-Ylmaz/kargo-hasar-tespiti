@@ -1,0 +1,4 @@
+model,valid_mAP50,koli,ezik,yirtik,islak,valid_uctan_uca_uyum_%,hasarli_koli
+"egitim2b (kirli etiket, 640)",0.501,0.918,0.092,0.447,0.545,64.5,141
+"egitim3a (temiz, 640)",0.490,0.929,0.103,0.445,0.483,63.1,141
+"egitim3b (temiz+dengeli, 960)",0.466,0.938,0.091,0.377,0.457,66.7,141

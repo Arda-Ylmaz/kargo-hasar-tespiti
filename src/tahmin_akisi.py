@@ -32,7 +32,10 @@ from hasar_siddet import (KOLI_SINIF_NO, SINIF_ADLARI, alan, cokgen_maskesi, deg
 # SABİTLER
 # ----------------------------------------------------------------------------
 PROJE_KOKU = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MODEL_YOLU = os.path.join(PROJE_KOKU, "veri", "sonuc_egitim2", "egitimler", "egitim2b_v8s_tam", "weights", "best.pt")
+# Ne yapar: Kullanılan YOLO ağırlıkları (model değişimi yalnızca bu satırla yapılır).
+# Neden 3a: VALID'de seçildi (sonuclar/egitim3/valid_secim.csv). 2b ile farklar gürültü düzeyinde
+#   (mAP 0,501 / 0,490; uçtan uca %64,5 / %63,1 = 2 koli); 3a temiz etiketle eğitildi, 2b sahte koli etiketleriyle.
+MODEL_YOLU = os.path.join(PROJE_KOKU, "veri", "sonuc_egitim3", "egitimler", "egitim3a_v8s_temiz", "weights", "best.pt")
 CIKTI_KLASORU = os.path.join(PROJE_KOKU, "sonuclar", "uctan_uca")
 
 # Ne yapar: YOLO bu güvenin altını hiç döndürmez; sınıf eşikleri sonra kuralla uygulanır.

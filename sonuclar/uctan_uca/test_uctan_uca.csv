@@ -1,88 +1,71 @@
-﻿ad;etiket_turler;tahmin_turler;koli_iou;oran;gercek;sistem_derece;gercek_derece;hata_nedeni
-kargo-ana-set__-2-_jpeg_jpg;yirtik;yirtik;0.99;8.20;6.08;hafif;hafif;
-kargo-ana-set__-2023-01-13-10-37-54_png_jpg;yirtik;yirtik;0.98;2.57;0.67;hafif;hafif;
-kargo-ana-set__-2023-01-13-10-59-36_png_jpg;yirtik;;1.00;0.00;7.91;hasarsiz;hafif;hasar kaçırıldı
-kargo-ana-set__-2023-01-13-11-10-17_png_jpg;yirtik;;0.99;0.00;2.07;hasarsiz;hafif;hasar kaçırıldı
-kargo-ana-set__-2023-01-13-11-10-19_png_jpg;yirtik;;;;100.00;bulunamadi;agir;koli kaçırıldı
-kargo-ana-set__-2023-01-13-12-07-35_png_jpg;islak;islak;0.75;59.34;19.70;agir;orta;oran sapması
-kargo-ana-set__-2023-01-16-7-23-39_png_jpg;yirtik;;0.99;0.00;2.79;hasarsiz;hafif;hasar kaçırıldı
-kargo-ana-set__-2023-01-16-7-24-17_png_jpg;islak+yirtik;yirtik;0.99;18.98;24.86;orta;orta;
-kargo-ana-set__-_jpg;islak+yirtik;;0.82;0.00;18.58;hasarsiz;orta;hasar kaçırıldı
-kargo-ana-set__000k6tg0_jpg;islak;;0.97;0.00;13.25;hasarsiz;orta;hasar kaçırıldı
-kargo-ana-set__1d2c6ab86158674893cc67bd95244c9e_jpg;islak;islak;0.79;26.32;19.56;orta;orta;
-kargo-ana-set__20160824_162111-1-_jpg;yirtik;;;;100.00;bulunamadi;agir;koli kaçırıldı
-kargo-ana-set__20160824_162111-1-_jpg;yirtik;yirtik;0.65;68.22;12.70;agir;orta;oran sapması
-kargo-ana-set__20230116_112547_jpg;islak+yirtik;islak+yirtik;0.97;4.67;4.50;hafif;hafif;
-kargo-ana-set__20230116_112605_jpg;yirtik;yirtik;0.96;1.44;0.42;hafif;hafif;
-kargo-ana-set__20230116_112712_jpg;yirtik;yirtik;0.98;1.97;1.84;hafif;hafif;
-kargo-ana-set__20230116_113308_jpg;yirtik;yirtik;0.96;6.73;3.87;hafif;hafif;
-kargo-ana-set__20230116_113536_jpg;yirtik;yirtik;0.96;13.28;8.71;orta;hafif;oran sapması
-kargo-ana-set__20230116_114505_jpg;yirtik;yirtik;0.97;7.13;2.93;hafif;hafif;
-kargo-ana-set__20230116_131454_jpg;yirtik;yirtik;0.98;13.81;5.65;orta;hafif;oran sapması
-kargo-ana-set__20230116_132026_jpg;yirtik;;;;100.00;bulunamadi;agir;koli kaçırıldı
-kargo-ana-set__20230116_132026_jpg;yirtik;;;;100.00;bulunamadi;agir;koli kaçırıldı
-kargo-ana-set__20230116_133248_jpg;yirtik;yirtik;1.00;5.94;3.89;hafif;hafif;
-kargo-ana-set__20230116_133511_jpg;yirtik;yirtik;0.97;14.50;2.20;orta;hafif;oran sapması
-kargo-ana-set__20230116_134527_jpg;yirtik;;;;100.00;bulunamadi;agir;koli kaçırıldı
-kargo-ana-set__20230116_134527_jpg;yirtik;;;;100.00;bulunamadi;agir;koli kaçırıldı
-kargo-ana-set__20230116_134527_jpg;yirtik;yirtik;1.00;4.50;6.14;hafif;hafif;
-kargo-ana-set__20230116_134722_jpg;yirtik;;0.87;0.00;100.00;hasarsiz;agir;hasar kaçırıldı
-kargo-ana-set__20230116_134722_jpg;yirtik;;0.62;0.00;100.00;hasarsiz;agir;hasar kaçırıldı
-kargo-ana-set__20230116_134722_jpg;yirtik;yirtik;0.98;3.13;4.50;hafif;hafif;
-kargo-ana-set__20230116_141619_jpg;yirtik;yirtik;0.98;1.11;3.04;hafif;hafif;
-kargo-ana-set__20230116_142031_jpg;yirtik;;0.56;0.00;100.00;hasarsiz;agir;hasar kaçırıldı
-kargo-ana-set__20230116_143655_jpg;yirtik;yirtik;0.98;8.79;2.18;hafif;hafif;
-kargo-ana-set__20230116_144451_jpg;yirtik;yirtik;0.92;12.66;0.39;orta;hafif;oran sapması
-kargo-ana-set__20230116_151732_jpg;yirtik;yirtik;0.98;13.24;3.81;orta;hafif;oran sapması
-kargo-ana-set__20230116_152106_jpg;yirtik;;;;100.00;bulunamadi;agir;koli kaçırıldı
-kargo-ana-set__20230116_152106_jpg;yirtik;;;;100.00;bulunamadi;agir;koli kaçırıldı
-kargo-ana-set__20230116_152106_jpg;yirtik;;;;100.00;bulunamadi;agir;koli kaçırıldı
-kargo-ana-set__20230116_152106_jpg;yirtik;yirtik;0.99;12.42;17.58;orta;orta;
-kargo-ana-set__20230116_152222_jpg;yirtik;yirtik;0.99;34.91;24.41;agir;orta;oran sapması
-kargo-ana-set__20230116_152236_jpg;yirtik;yirtik;0.98;9.72;6.41;hafif;hafif;
-kargo-ana-set__20230116_152607_jpg;yirtik;yirtik;0.98;18.55;11.50;orta;orta;
-kargo-ana-set__20230116_152701_jpg;yirtik;;;;100.00;bulunamadi;agir;koli kaçırıldı
-kargo-ana-set__20230116_152701_jpg;yirtik;;;;100.00;bulunamadi;agir;koli kaçırıldı
-kargo-ana-set__20230116_153543_jpg;yirtik;;0.67;0.00;100.00;hasarsiz;agir;hasar kaçırıldı
-kargo-ana-set__20230116_153543_jpg;yirtik;yirtik;0.97;17.69;36.18;orta;agir;oran sapması
-kargo-ana-set__20230116_153606_jpg;yirtik;yirtik;0.98;22.24;13.50;orta;orta;
-kargo-ana-set__20230116_153813_jpg;yirtik;yirtik;0.98;12.47;4.43;orta;hafif;oran sapması
-kargo-ana-set__20230116_154124_jpg;yirtik;;0.72;0.00;100.00;hasarsiz;agir;hasar kaçırıldı
-kargo-ana-set__20230116_154124_jpg;yirtik;yirtik;0.99;2.39;4.78;hafif;hafif;
-kargo-ana-set__20230116_154340_jpg;yirtik;;;;100.00;bulunamadi;agir;koli kaçırıldı
-kargo-ana-set__20230116_154340_jpg;yirtik;;;;100.00;bulunamadi;agir;koli kaçırıldı
-kargo-ana-set__20230116_154340_jpg;yirtik;;;;100.00;bulunamadi;agir;koli kaçırıldı
-kargo-ana-set__20230116_154340_jpg;yirtik;yirtik;0.99;7.66;10.92;hafif;orta;oran sapması
-kargo-ana-set__20230116_161424_jpg;yirtik;yirtik;0.96;1.41;1.59;hafif;hafif;
-kargo-ana-set__20230116_161703_jpg;yirtik;;0.50;0.00;100.00;hasarsiz;agir;hasar kaçırıldı
-kargo-ana-set__20230116_161703_jpg;yirtik;yirtik;0.99;3.17;6.54;hafif;hafif;
-kargo-ana-set__20230116_161730_jpg;yirtik;;0.54;0.00;100.00;hasarsiz;agir;hasar kaçırıldı
-kargo-ana-set__20230116_161730_jpg;yirtik;yirtik;0.99;27.73;22.13;orta;orta;
-kargo-ana-set__20230116_162053_jpg;yirtik;yirtik;0.98;5.17;2.33;hafif;hafif;
-kargo-ana-set__20230116_173900_jpg;yirtik;yirtik;0.97;18.63;11.40;orta;orta;
-kargo-ana-set__2440769093384065361800_jpg;yirtik;yirtik;0.96;0.54;1.46;hafif;hafif;
-kargo-ana-set__7569284-6506893-image-a-116_1545140295783_jpg;yirtik;;;;11.47;bulunamadi;orta;koli kaçırıldı
-kargo-ana-set__7569284-6506893-image-a-116_1545140295783_jpg;islak;yirtik;0.60;4.90;34.60;hafif;agir;yanlış tür
-kargo-ana-set__DSC_2397-vi_jpg;yirtik;;0.95;0.00;4.38;hasarsiz;hafif;hasar kaçırıldı
-kargo-ana-set__IMG_2384_jpg;yirtik;islak+yirtik;0.92;4.53;3.25;hafif;hafif;
-kargo-ana-set__IMG_2512_JPG_jpg;yirtik;yirtik;0.89;6.23;4.21;hafif;hafif;
-kargo-ana-set__IMG_2564_JPG_jpg;yirtik;yirtik;0.94;10.15;8.75;orta;hafif;oran sapması
-kargo-ana-set__IMG_2575_JPG_jpg;yirtik;yirtik;1.00;11.75;12.11;orta;orta;
-kargo-ana-set__IMG_2581_JPG_jpg;yirtik;yirtik;0.91;11.22;23.50;orta;orta;
-kargo-ana-set__IMG_2655_JPG_jpg;yirtik;yirtik;0.98;14.30;10.89;orta;orta;
-kargo-ana-set__IMG_2680_JPG_jpg;islak+yirtik;yirtik;0.93;22.52;37.86;orta;agir;oran sapması
-kargo-ana-set__IMG_2785_JPG_jpg;islak;islak;0.90;69.05;22.65;agir;orta;oran sapması
-kargo-ana-set__IMG_2785_JPG_jpg;islak;;0.99;0.00;12.21;hasarsiz;orta;hasar kaçırıldı
-kargo-ana-set__IMG_2794_JPG_jpg;islak;islak+yirtik;0.90;60.27;34.33;agir;agir;
-kargo-ana-set__IMG_2902_JPG_jpg;islak;islak;0.94;80.49;51.73;agir;agir;
-kargo-ana-set__IMG_2909_JPG_jpg;islak;;0.95;0.00;20.83;hasarsiz;orta;hasar kaçırıldı
-kargo-ana-set__IMG_2920_JPG_jpg;islak;islak;0.98;20.19;17.59;orta;orta;
-kargo-ana-set__IMG_2936_JPG_jpg;islak;islak;1.00;62.30;47.05;agir;agir;
-kargo-ana-set__IMG_2981_JPG_jpg;islak;islak;0.98;79.32;60.77;agir;agir;
-kargo-ana-set__IMG_2997_JPG_jpg;islak;islak+yirtik;0.96;62.68;39.50;agir;agir;
-kargo-ana-set__KakaoTalk_20230110_150335641_26_jpg;yirtik;;0.88;0.00;18.40;hasarsiz;orta;hasar kaçırıldı
-kargo-ana-set__MEA2-1_jpg;yirtik;yirtik;0.86;3.20;2.54;hafif;hafif;
-kargo-ana-set__NaverBlog_20160106_174757_07_jpg;yirtik;;0.96;0.00;19.12;hasarsiz;orta;hasar kaçırıldı
-kargo-ana-set__box-damaged-in-shipping_jpg;yirtik;;0.92;0.00;2.61;hasarsiz;hafif;hasar kaçırıldı
-kargo-ana-set__copy-1569828897-ED839DEBB0B0ED8C8CEC86903_jpg;islak;islak;0.97;58.40;30.07;agir;agir;
-kargo-ana-set__images-24-_jpeg_jpg;yirtik;yirtik;0.96;60.29;10.44;agir;orta;oran sapması
+﻿ad;etiket_turler;tahmin_turler;yedek_koli;koli_alan_orani;koli_iou;oran;gercek;sistem_derece;gercek_derece;hata_nedeni
+kargo-ana-set__-2-_jpeg_jpg;yirtik;yirtik;0;0.996;0.99;16.39;6.08;orta;hafif;oran sapması
+kargo-ana-set__-2023-01-13-10-37-54_png_jpg;yirtik;;0;0.939;0.99;0.00;0.67;hasarsiz;hafif;hasar kaçırıldı
+kargo-ana-set__-2023-01-13-10-59-36_png_jpg;yirtik;;0;0.994;0.99;0.00;7.91;hasarsiz;hafif;hasar kaçırıldı
+kargo-ana-set__-2023-01-13-11-10-17_png_jpg;yirtik;;0;0.996;1.00;0.00;2.07;hasarsiz;hafif;hasar kaçırıldı
+kargo-ana-set__-2023-01-13-11-10-19_png_jpg;yirtik;yirtik;0;0.996;1.00;1.60;3.58;hafif;hafif;
+kargo-ana-set__-2023-01-13-12-07-35_png_jpg;islak;;0;0.795;0.81;0.00;19.70;hasarsiz;orta;hasar kaçırıldı
+kargo-ana-set__-2023-01-16-7-23-39_png_jpg;yirtik;yirtik;0;0.996;1.00;2.72;2.79;hafif;hafif;
+kargo-ana-set__-2023-01-16-7-24-17_png_jpg;islak+yirtik;islak+yirtik;0;0.986;0.99;16.97;24.86;orta;orta;
+kargo-ana-set__-_jpg;islak+yirtik;;0;0.468;0.59;0.00;18.58;hasarsiz;orta;hasar kaçırıldı
+kargo-ana-set__000k6tg0_jpg;islak;;0;0.566;0.97;0.00;13.25;hasarsiz;orta;hasar kaçırıldı
+kargo-ana-set__1d2c6ab86158674893cc67bd95244c9e_jpg;islak;islak;0;0.732;0.87;12.16;19.56;orta;orta;
+kargo-ana-set__20160824_162111-1-_jpg;yirtik;yirtik;0;0.507;0.81;32.64;12.70;agir;orta;oran sapması
+kargo-ana-set__20230116_112547_jpg;islak+yirtik;islak+yirtik;0;0.753;0.98;1.77;4.50;hafif;hafif;
+kargo-ana-set__20230116_112605_jpg;yirtik;yirtik;0;0.678;0.97;1.12;0.42;hafif;hafif;
+kargo-ana-set__20230116_112712_jpg;yirtik;yirtik;0;0.550;0.98;1.42;1.84;hafif;hafif;
+kargo-ana-set__20230116_113308_jpg;yirtik;yirtik;0;0.860;0.98;5.01;3.87;hafif;hafif;
+kargo-ana-set__20230116_113536_jpg;yirtik;yirtik;0;0.427;0.95;8.39;8.71;hafif;hafif;
+kargo-ana-set__20230116_114505_jpg;yirtik;yirtik;0;0.714;0.98;5.79;2.93;hafif;hafif;
+kargo-ana-set__20230116_131454_jpg;yirtik;yirtik;0;0.641;0.99;11.34;5.65;orta;hafif;oran sapması
+kargo-ana-set__20230116_132026_jpg;yirtik;yirtik;0;0.764;0.99;4.03;12.91;hafif;orta;oran sapması
+kargo-ana-set__20230116_133248_jpg;yirtik;yirtik;0;0.903;0.99;2.97;3.89;hafif;hafif;
+kargo-ana-set__20230116_133511_jpg;yirtik;yirtik;0;0.917;0.97;9.09;2.20;hafif;hafif;
+kargo-ana-set__20230116_134527_jpg;yirtik;yirtik;0;0.739;0.99;2.45;6.14;hafif;hafif;
+kargo-ana-set__20230116_134722_jpg;yirtik;yirtik;0;0.767;0.99;2.01;4.50;hafif;hafif;
+kargo-ana-set__20230116_141619_jpg;yirtik;yirtik;0;0.957;0.98;0.98;3.04;hafif;hafif;
+kargo-ana-set__20230116_142031_jpg;yirtik;yirtik;0;0.795;0.98;6.13;20.92;hafif;orta;oran sapması
+kargo-ana-set__20230116_143655_jpg;yirtik;yirtik;0;0.852;0.98;5.29;2.18;hafif;hafif;
+kargo-ana-set__20230116_144451_jpg;yirtik;islak+yirtik;0;0.892;0.97;11.50;0.39;orta;hafif;oran sapması
+kargo-ana-set__20230116_151732_jpg;yirtik;yirtik;0;0.871;0.98;5.31;3.81;hafif;hafif;
+kargo-ana-set__20230116_152106_jpg;yirtik;yirtik;0;0.982;0.98;8.90;17.58;hafif;orta;oran sapması
+kargo-ana-set__20230116_152222_jpg;yirtik;yirtik;0;0.796;0.99;22.04;24.41;orta;orta;
+kargo-ana-set__20230116_152236_jpg;yirtik;yirtik;0;0.967;1.00;7.05;6.41;hafif;hafif;
+kargo-ana-set__20230116_152607_jpg;yirtik;yirtik;0;0.748;0.99;8.89;11.50;hafif;orta;oran sapması
+kargo-ana-set__20230116_152701_jpg;yirtik;yirtik;0;0.827;0.98;0.64;8.21;hafif;hafif;
+kargo-ana-set__20230116_153543_jpg;yirtik;yirtik;0;0.641;0.99;14.09;36.18;orta;agir;oran sapması
+kargo-ana-set__20230116_153606_jpg;yirtik;yirtik;0;0.531;0.97;12.27;13.50;orta;orta;
+kargo-ana-set__20230116_153813_jpg;yirtik;yirtik;0;0.865;0.95;7.20;4.43;hafif;hafif;
+kargo-ana-set__20230116_154124_jpg;yirtik;yirtik;0;0.820;0.96;1.54;4.78;hafif;hafif;
+kargo-ana-set__20230116_154340_jpg;yirtik;yirtik;0;0.996;0.99;3.98;10.92;hafif;orta;oran sapması
+kargo-ana-set__20230116_161424_jpg;yirtik;yirtik;0;0.771;0.97;0.60;1.59;hafif;hafif;
+kargo-ana-set__20230116_161703_jpg;yirtik;yirtik;0;0.755;0.99;1.13;6.54;hafif;hafif;
+kargo-ana-set__20230116_161730_jpg;yirtik;yirtik;0;0.771;0.99;16.72;22.13;orta;orta;
+kargo-ana-set__20230116_162053_jpg;yirtik;yirtik;0;0.920;0.98;2.56;2.33;hafif;hafif;
+kargo-ana-set__20230116_173900_jpg;yirtik;yirtik;0;0.672;0.98;20.71;11.40;orta;orta;
+kargo-ana-set__2440769093384065361800_jpg;yirtik;yirtik;0;0.887;0.97;0.35;1.46;hafif;hafif;
+kargo-ana-set__7569284-6506893-image-a-116_1545140295783_jpg;yirtik;;;0.478;;;11.47;bulunamadi;orta;koli kaçırıldı
+kargo-ana-set__7569284-6506893-image-a-116_1545140295783_jpg;islak;yirtik;0;0.589;0.59;6.80;34.60;hafif;agir;yanlış tür
+kargo-ana-set__DSC_2397-vi_jpg;yirtik;;0;0.671;0.96;0.00;4.38;hasarsiz;hafif;hasar kaçırıldı
+kargo-ana-set__IMG_2384_jpg;yirtik;yirtik;0;0.875;0.96;2.71;3.25;hafif;hafif;
+kargo-ana-set__IMG_2512_JPG_jpg;yirtik;yirtik;0;0.824;0.98;1.94;4.21;hafif;hafif;
+kargo-ana-set__IMG_2564_JPG_jpg;yirtik;yirtik;0;0.960;0.92;6.40;8.75;hafif;hafif;
+kargo-ana-set__IMG_2575_JPG_jpg;yirtik;yirtik;0;0.996;1.00;5.15;12.11;hafif;orta;oran sapması
+kargo-ana-set__IMG_2581_JPG_jpg;yirtik;;0;0.702;0.96;0.00;23.50;hasarsiz;orta;hasar kaçırıldı
+kargo-ana-set__IMG_2655_JPG_jpg;yirtik;yirtik;0;0.769;0.98;9.23;10.89;hafif;orta;oran sapması
+kargo-ana-set__IMG_2680_JPG_jpg;islak+yirtik;islak+yirtik;0;0.808;0.93;22.78;37.86;orta;agir;oran sapması
+kargo-ana-set__IMG_2785_JPG_jpg;islak;islak;0;0.488;0.94;25.83;22.65;orta;orta;
+kargo-ana-set__IMG_2785_JPG_jpg;islak;;0;0.061;0.94;0.00;12.21;hasarsiz;orta;hasar kaçırıldı
+kargo-ana-set__IMG_2794_JPG_jpg;islak;islak;0;0.398;0.96;30.88;34.33;agir;agir;
+kargo-ana-set__IMG_2902_JPG_jpg;islak;islak;0;0.723;0.90;43.56;51.73;agir;agir;
+kargo-ana-set__IMG_2909_JPG_jpg;islak;islak;0;0.946;0.97;12.76;20.83;orta;orta;
+kargo-ana-set__IMG_2920_JPG_jpg;islak;islak;0;0.685;0.97;15.23;17.59;orta;orta;
+kargo-ana-set__IMG_2936_JPG_jpg;islak;islak;0;0.996;0.99;46.35;47.05;agir;agir;
+kargo-ana-set__IMG_2981_JPG_jpg;islak;islak;0;0.494;0.99;51.77;60.77;agir;agir;
+kargo-ana-set__IMG_2997_JPG_jpg;islak;islak+yirtik;0;0.685;0.93;66.81;39.50;agir;agir;
+kargo-ana-set__KakaoTalk_20230110_150335641_26_jpg;yirtik;;0;0.866;0.87;0.00;18.40;hasarsiz;orta;hasar kaçırıldı
+kargo-ana-set__MEA2-1_jpg;yirtik;;0;0.684;0.98;0.00;2.54;hasarsiz;hafif;hasar kaçırıldı
+kargo-ana-set__NaverBlog_20160106_174757_07_jpg;yirtik;;0;0.851;0.86;0.00;19.12;hasarsiz;orta;hasar kaçırıldı
+kargo-ana-set__box-damaged-in-shipping_jpg;yirtik;yirtik;0;0.652;0.91;11.53;2.61;orta;hafif;oran sapması
+kargo-ana-set__copy-1569828897-ED839DEBB0B0ED8C8CEC86903_jpg;islak;islak;0;0.838;0.98;22.50;30.07;orta;agir;oran sapması
+kargo-ana-set__images-24-_jpeg_jpg;yirtik;;0;0.654;0.94;0.00;10.44;hasarsiz;orta;hasar kaçırıldı

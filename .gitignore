@@ -29,6 +29,7 @@ venv/
 sonuclar/*
 # 2. eğitim karşılaştırma tablosu küçük ve sonuç kanıtı → depoda
 !sonuclar/egitim2/
+!sonuclar/egitim3/
 # H3 kanıtı: test oranları + 2 örnek ara adım paneli
 !sonuclar/h3/
 sonuclar/h3/*

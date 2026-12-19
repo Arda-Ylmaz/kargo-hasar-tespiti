@@ -1,0 +1,4 @@
+model,mAP50,koli,ezik,yirtik,islak
+"egitim2b (kirli etiket, 640)",0.495,0.912,0.219,0.380,0.469
+"egitim3a (temiz, 640)",0.491,0.934,0.195,0.385,0.448
+"egitim3b (temiz+dengeli, 960)",0.482,0.930,0.214,0.375,0.410
