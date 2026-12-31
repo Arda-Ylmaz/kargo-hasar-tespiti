@@ -10,7 +10,7 @@ derecelendirmek.
 
 ```
 Fotoğraf → YOLOv8 (koli, ezik, yırtık, ıslak kutuları)
-         → hasar kutusu HSV'ye → Gauss filtresi → Otsu eşikleme → morfoloji (açma/kapama)
+         → hasar kutusu HSV'ye → Gauss filtresi → global eşikleme (T = 30) → morfoloji (açma/kapama)
          → oran = hasarlı piksel / koli alanı → hafif (<%10) · orta (%10–30) · ağır (>%30)
 ```
 
@@ -45,6 +45,8 @@ train+valid üzerinde seçildi (global eşik T=30 %80,6 · Otsu %73,3); test son
 Kanıt: [`sonuclar/h3/test_global_oranlar.csv`](sonuclar/h3/test_global_oranlar.csv),
 [`sonuclar/h3/ornekler/`](sonuclar/h3/ornekler/),
 [`sonuclar/uctan_uca/test_uctan_uca.csv`](sonuclar/uctan_uca/test_uctan_uca.csv).
+Final raporu ek ölçümleri: [`sonuclar/h3/`](sonuclar/h3/), [`sonuclar/h2/`](sonuclar/h2/);
+şekiller: [`sonuclar/rapor_sekilleri/`](sonuclar/rapor_sekilleri/).
 
 ### H2 — YOLO tespiti (temiz test, 150 görüntü, mAP@0,5)
 | Model | Ayar | Test mAP@0,5 | koli | ezik | yırtık | ıslak | Valid mAP@0,5 | Valid uçtan uca |
@@ -55,8 +57,9 @@ Kanıt: [`sonuclar/h3/test_global_oranlar.csv`](sonuclar/h3/test_global_oranlar.
 
 Model **valid**'de seçildi: farklar küçük olduğundan temiz etiketle eğitilen **3a** kullanılıyor
 (`src/tahmin_akisi.py`, `src/arayuz.py`). Kontrollü deney: temizlik yalnızca koli AP'sini artırdı,
-ezik dengeleme + 960 px hasar sınıflarını değiştirmedi. Hedef (≥ 0,60) tutmadı; neden veri dağılımı
-farkı: train'deki eziklerin çoğu tek bir depo kamerasından, test ezikleri yakın çekim fotoğraflardan.
+ezik dengeleme + 960 px hasar sınıflarını değiştirmedi. Hedef (≥ 0,60) tutmadı. En olası neden
+farklı sahnelerden ezik örneğinin azlığı: train'deki eziklerin %82'si tek bir depo kamerasından. Kaynağa göre
+ölçüm bu nedeni kanıtlamaya yetmedi (valid + test'te yalnızca 7 depo eziği var).
 Önceki eğitimler (eski etiketli test): Eğitim 1 0,431 · Eğitim 2a 0,471.
 Tablolar: [`sonuclar/egitim3/karsilastirma_egitim3.csv`](sonuclar/egitim3/karsilastirma_egitim3.csv),
 [`sonuclar/egitim3/valid_secim.csv`](sonuclar/egitim3/valid_secim.csv),
@@ -78,6 +81,8 @@ src/                 Python kodları
   hasar_siddet.py    H3: HSV + eşikleme + morfoloji ile hasar oranı ve derecesi
   tahmin_akisi.py    uçtan uca akış: YOLO tespiti + hasar şiddeti (tek fotoğraf / test değerlendirmesi)
   arayuz.py          H4: Tkinter arayüzü (hesap yapmaz, tahmin_akisi'ni çağırır)
+  ek_olcumler.py     final raporu ölçümleri: maske IoU, temel yöntemler, ablasyon, ezik analizi
+  rapor_sekilleri.py final raporu şekillerini üretir
 veri/ham/            Roboflow'dan indirilen kümeler (depoda yok)
 veri/birlesik/       birlestir.py çıktısı (depoda yalnızca dagilim.md var)
 veri/elle_elenenler.txt  gözle doğrulanıp elenen görüntüler
@@ -94,7 +99,14 @@ python src/arayuz.py
 
 **Fotoğraf Seç** ile bir kargo fotoğrafı seçin. Solda kutular, türler ve hasar maskesi çizilmiş görsel; sağda kolinin genel derecesi ve hasar tablosu (tür, güven, hasar oranı %, derece) görünür. Tablodan bir satır seçip **Ara adımları göster**'e basınca o hasar kutusu için V kanalı → Gauss → |V − V_ref| → eşik maskesi → açma + kapama adımları yan yana açılır.
 
-Model ağırlığı yolu `src/arayuz.py` başındaki `MODEL_YOLU` sabitindedir (ağırlık dosyaları depoda yoktur).
+**Model ağırlığı** (YOLOv8s, 4 sınıf, ~22 MB) depoda değil, [v1.0 sürümündedir](https://github.com/Arda-Ylmaz/kargo-hasar-tespiti/releases/tag/v1.0).
+[`best.pt`](https://github.com/Arda-Ylmaz/kargo-hasar-tespiti/releases/download/v1.0/best.pt) dosyasını indirip şu klasöre koyun (klasör yoksa oluşturun):
+
+```
+veri/sonuc_egitim3/egitimler/egitim3a_v8s_temiz/weights/best.pt
+```
+
+Tek fotoğrafı komut satırından işlemek için: `python src/tahmin_akisi.py --resim fotograf.jpg`
 
 | Arayüz | Ara adımlar |
 |---|---|
