@@ -51,6 +51,17 @@ CONF_KOLI = 0.25
 #   oran sapmasını 32 -> 40'a çıkardı. Uyum hiçbirinde tabanı (%45,2) geçmedi -> 0,25'te bırakıldı.
 CONF_HASAR = {"ezik": 0.25, "yirtik": 0.25, "islak": 0.25}
 
+# Ne yapar: Güveni bu eşik ile CONF_HASAR arasında kalan hasar kutuları "olası hasar" sayılır:
+#   kesikli turuncu çizilir, tabloda "olası (elle kontrol)" yazar, DERECE HESABINA KATILMAZ.
+# Neden: Model hasarı zayıf güvenle görüp eşikte eleyebiliyor; "hasar tespit edilmedi" koli sağlam demek değil.
+# Neden 0,10 (VALID, --olasi-tara; 27 hasarsız koli, hasarı tamamen kaçırılan 12 koli):
+#   0,05: yanlış uyarı %18,5, yakalanan kaçırma %83,3 · 0,10: %11,1 / %66,7 · 0,15: %3,7 / %25,0.
+#   0,05 iki kaçırma için iki yanlış uyarı daha ekliyor; 0,15 yakalamayı çökertiyor -> 0,10. None = kapalı.
+OLASI_HASAR_ESIGI = 0.10
+
+# Ne yapar: Olası kutu, kesin bir hasar kutusuyla en az bu IoU'da çakışıyorsa gösterilmez (aynı bölge zaten raporlandı).
+OLASI_CAKISMA_IOU = 0.5
+
 # Ne yapar: NMS'te aynı sınıftan iki kutu bu IoU'yu aşarsa zayıf olan silinir.
 # Neden bu değer: Ultralytics varsayılanı; değiştirilmedi.
 NMS_IOU_ESIGI = 0.7
@@ -86,12 +97,15 @@ ORNEK_SAYISI = 6                # 3 doğru + 3 hatalı örnek görsel
 RENK_KOLI = (255, 160, 0)
 RENK_YEDEK_KOLI = (128, 128, 128)
 RENK_HASAR = {"ezik": (0, 165, 255), "yirtik": (0, 0, 255), "islak": (255, 0, 160)}
+RENK_OLASI = (0, 140, 255)      # turuncu: olası hasar (kesikli)
+KESIK_UZUNLUGU = 12             # kesikli çizgide dolu parça uzunluğu (piksel)
 
 
 def varsayilan_ayar():
     # Ne yapar: Dosya başındaki sabitleri tek sözlükte toplar; ayar taramasında bu sözlük değiştirilir.
     return {"conf_koli": CONF_KOLI, "conf_hasar": dict(CONF_HASAR), "koli_secimi": KOLI_SECIMI,
-            "yedek_genisletme": YEDEK_KOLI_GENISLETME, "kucultme": KUTU_KUCULTME}
+            "yedek_genisletme": YEDEK_KOLI_GENISLETME, "kucultme": KUTU_KUCULTME,
+            "olasi_esik": OLASI_HASAR_ESIGI}
 
 
 # ----------------------------------------------------------------------------
@@ -127,6 +141,15 @@ def guvene_gore_filtrele(tahminler, ayar):
         if t[1] >= esik:
             kalan.append(t)
     return kalan
+
+
+def olasi_hasarlar(tahminler, ayar):
+    # Ne yapar: Güveni [olasi_esik, sınıf eşiği) aralığındaki hasar kutularını ayırır.
+    # Neden ayrı liste: Bu kutular dereceyi DEĞİŞTİRMEZ; yalnızca kullanıcıya "elle kontrol et" uyarısı içindir.
+    if ayar.get("olasi_esik") is None:
+        return []
+    return [t for t in tahminler if t[0] != KOLI_SINIF_NO
+            and ayar["olasi_esik"] <= t[1] < ayar["conf_hasar"][SINIF_ADLARI[t[0]]]]
 
 
 def iou(a, b):
@@ -186,7 +209,7 @@ def kolileri_degerlendir(goruntu, ham_tahminler, ayar):
     for i, koli in enumerate(koli_kutulari):
         kaynak_koli = koliler[i]
         kayit = {"koli": tuple(koli), "koli_guven": kaynak_koli[1], "yedek": kaynak_koli[1] == 0.0,
-                 "hasarlar": [], "oran": 0.0, "derece": "hasarsiz"}
+                 "hasarlar": [], "olasi": [], "oran": 0.0, "derece": "hasarsiz"}
         for sinif, *kutu in atama[i]:
             # atama koli dışına taşan kısmı keser; güveni en çok örtüşen orijinal kutudan alırız
             kaynak = max(hasarlar, key=lambda t: iou(tuple(kutu), tuple(t[2:])) if t[0] == sinif else -1)
@@ -202,7 +225,26 @@ def kolileri_degerlendir(goruntu, ham_tahminler, ayar):
                 hasar_orani = 100.0 * a["temiz"].sum() / alan(koli)
                 hasar.update(oran=hasar_orani, derece=derece(hasar_orani), hesap_kutusu=tuple(hesap_kutusu))
         sonuclar.append(kayit)
+    olasilari_kolilere_ekle(sonuclar, olasi_hasarlar(ham_tahminler, ayar))
     return sonuclar
+
+
+def olasilari_kolilere_ekle(sonuclar, olasilar):
+    # Ne yapar: Her olası hasar kutusunu en çok kesiştiği koliye ekler (hiçbir koliye değmeyen atılır).
+    # Neden oran/derece hesaplandıktan SONRA: derece yalnızca kesin (eşiği geçen) kutulardan gelsin.
+    for sinif, guven, *kutu in olasilar:
+        kutu = tuple(kutu)
+        en_iyi, en_iyi_alan = None, 0
+        for kayit in sonuclar:
+            k = kesisim(kayit["koli"], kutu)
+            if k is not None and alan(k) > en_iyi_alan:
+                en_iyi, en_iyi_alan = kayit, alan(k)
+        if en_iyi is None:
+            continue
+        # Aynı yeri zaten kesin bir hasar kutusu gösteriyorsa tekrar uyarma
+        if any(iou(kutu, h["kutu"]) >= OLASI_CAKISMA_IOU for h in en_iyi["hasarlar"]):
+            continue
+        en_iyi["olasi"].append({"tur": SINIF_ADLARI[sinif], "guven": guven, "kutu": kesisim(en_iyi["koli"], kutu)})
 
 
 def hasar_kesisimi(kayit):
@@ -217,7 +259,8 @@ def koli_sec(sonuclar, mod):
     if not sonuclar:
         return []
     if mod == "hasar_iceren":
-        return [max(sonuclar, key=lambda s: (hasar_kesisimi(s), s["koli_guven"]))]
+        # olası hasar yalnızca eşitlikte (hiçbir kolide kesin hasar yokken) belirleyici olur
+        return [max(sonuclar, key=lambda s: (hasar_kesisimi(s), len(s["olasi"]), s["koli_guven"]))]
     return [max(sonuclar, key=lambda s: s["koli_guven"])]
 
 
@@ -226,11 +269,12 @@ def mesaj(sonuclar):
     if not sonuclar:
         return f"Fotoğrafta koli ya da hasar bulunamadı (koli güven eşiği {CONF_KOLI:.2f}). Koliyi kadraja tam alıp yeniden çekin."
     s = sonuclar[0]
+    uyari = "  ⚠ Olası hasar var, elle kontrol edin." if s["olasi"] else ""
     if not s["hasarlar"]:
-        return f"Koli bulundu (güven {s['koli_guven']:.2f}) ama hasar tespit edilmedi."
+        return f"Koli bulundu (güven {s['koli_guven']:.2f}) ama hasar tespit edilmedi.{uyari}"
     turler = ", ".join(sorted({h["tur"] for h in s["hasarlar"]}))
     kaynak = "yedek koli (hasar çevresi)" if s["yedek"] else f"koli (güven {s['koli_guven']:.2f})"
-    return f"{kaynak}: {turler} — hasar oranı %{s['oran']:.1f} -> {s['derece'].upper()}"
+    return f"{kaynak}: {turler} — hasar oranı %{s['oran']:.1f} -> {s['derece'].upper()}{uyari}"
 
 
 # ----------------------------------------------------------------------------
@@ -243,6 +287,26 @@ def yazi_kutusu(goruntu, yazi, x, y, renk):
     y = max(y, h + 6)
     cv2.rectangle(goruntu, (x, y - h - 6), (x + w + 4, y), renk, -1)
     cv2.putText(goruntu, yazi, (x + 2, y - 4), cv2.FONT_HERSHEY_SIMPLEX, olcek, (255, 255, 255), 2, cv2.LINE_AA)
+
+
+def kesikli_dikdortgen(goruntu, kutu, renk, kalinlik):
+    # Ne yapar: OpenCV'de hazır kesikli çizgi yok; kenarları KESIK_UZUNLUGU'luk parçalarla, arada boşluk bırakarak çizer.
+    x1, y1, x2, y2 = kutu
+    adim = 2 * KESIK_UZUNLUGU
+    for x in range(x1, x2, adim):
+        son = min(x + KESIK_UZUNLUGU, x2)
+        cv2.line(goruntu, (x, y1), (son, y1), renk, kalinlik)
+        cv2.line(goruntu, (x, y2), (son, y2), renk, kalinlik)
+    for y in range(y1, y2, adim):
+        son = min(y + KESIK_UZUNLUGU, y2)
+        cv2.line(goruntu, (x1, y), (x1, son), renk, kalinlik)
+        cv2.line(goruntu, (x2, y), (x2, son), renk, kalinlik)
+
+
+def derece_yazisi(kayit):
+    # Ne yapar: Kutu etiketindeki derece yazısı. "hasarsiz" yerine "HASAR TESPİT EDİLMEDİ" (Hershey fontu
+    #   Türkçe karakter çizemediği için görüntüde ASCII yazılır): model bulamadı ≠ koli kesin sağlam.
+    return "HASAR TESPIT EDILMEDI" if kayit["derece"] == "hasarsiz" else kayit["derece"].upper()
 
 
 def ciz(goruntu, sonuclar):
@@ -258,10 +322,13 @@ def ciz(goruntu, sonuclar):
             hx1, hy1, hx2, hy2 = h["kutu"]
             cv2.rectangle(cizim, (hx1, hy1), (hx2, hy2), RENK_HASAR[h["tur"]], kalinlik)
             yazi_kutusu(cizim, f"{h['tur']} {h['guven']:.2f}", hx1, hy1, RENK_HASAR[h["tur"]])
+        for h in s.get("olasi", []):
+            kesikli_dikdortgen(cizim, h["kutu"], RENK_OLASI, kalinlik)
+            yazi_kutusu(cizim, f"olasi {h['tur']} {h['guven']:.2f}", h["kutu"][0], h["kutu"][1], RENK_OLASI)
         renk = RENK_YEDEK_KOLI if s["yedek"] else RENK_KOLI
         cv2.rectangle(cizim, (x1, y1), (x2, y2), renk, kalinlik)
         bas = "yedek koli" if s["yedek"] else f"koli {s['koli_guven']:.2f}"
-        yazi_kutusu(cizim, f"{bas} | %{s['oran']:.1f} {s['derece'].upper()}", x1,
+        yazi_kutusu(cizim, f"{bas} | %{s['oran']:.1f} {derece_yazisi(s)}", x1,
                     y2 if y2 < goruntu.shape[0] - 10 else y2 - 10, renk)
     return cizim
 
@@ -387,6 +454,40 @@ def ayar_tara(onbellek):
         print(f"  küçültme {k:4.2f}         {ozet(degerlendir(onbellek, {**taban, 'kucultme': k})[0])}")
 
 
+OLASI_ADAYLARI = [0.05, 0.10, 0.15]
+
+
+def olasi_esik_tara(onbellek):
+    # Ne yapar: Her olası hasar eşiği için iki oranı VALID'de ölçer (test kümesine BAKILMAZ):
+    #   yanlış uyarı  = hasarsız (etiketinde hasar yok) kolilerin kaçında "olası hasar" uyarısı çıkıyor,
+    #   yakalanan     = hasarı tamamen kaçırılan hasarlı kolilerin kaçında uyarı çıkıyor
+    #                   (ve uyarı kutusu gerçek bir hasar kutusuna değiyor mu).
+    # Neden: Eşik düştükçe daha çok kaçırma yakalanır ama sağlam kolilerde boş yere uyarı artar; denge seçilir.
+    print(f"\n{'eşik':>5} | {'yanlış uyarı (hasarsız koli)':>28} | {'yakalanan kaçırma':>18} | {'doğru yerde':>12}")
+    for esik in OLASI_ADAYLARI:
+        ayar = dict(varsayilan_ayar(), olasi_esik=esik)
+        hasarsiz = uyarili = kacirilan = yakalanan = dogru_yer = 0
+        for kayit in onbellek:
+            goruntu = goruntu_oku(kayit["resim"])
+            h, w = goruntu.shape[:2]
+            etiket_koliler, etiket_atama = hasarlari_kolilere_ata(kutulari_oku(kayit["etiket"], w, h))
+            tahminler = kolileri_degerlendir(goruntu, kayit["tahmin"], ayar)
+            for i, koli in enumerate(etiket_koliler):
+                en_iyi = max(tahminler, key=lambda t: iou(koli, t["koli"]), default=None)
+                if en_iyi is None or iou(koli, en_iyi["koli"]) < ESLESME_IOU_ESIGI:
+                    continue                          # koli kaçırıldıysa uyarı da gösterilemez
+                if not etiket_atama[i]:
+                    hasarsiz += 1
+                    uyarili += bool(en_iyi["olasi"])
+                elif not en_iyi["hasarlar"]:
+                    kacirilan += 1
+                    yakalanan += bool(en_iyi["olasi"])
+                    gercekler = [tuple(a[1:]) for a in etiket_atama[i]]
+                    dogru_yer += any(kesisim(o["kutu"], g) is not None for o in en_iyi["olasi"] for g in gercekler)
+        print(f"{esik:5.2f} | {uyarili:3}/{hasarsiz:3} = %{100 * uyarili / max(hasarsiz, 1):5.1f}"
+              f"{'':9} | {yakalanan:3}/{kacirilan:3} = %{100 * yakalanan / max(kacirilan, 1):5.1f} | {dogru_yer:3}/{kacirilan:3}")
+
+
 def ornekleri_kaydet(adaylar):
     # Ne yapar: 3 doğru (her dereceden bir) + 3 hatalı (her hata nedeninden bir) örneğin çizimini kaydeder.
     klasor = os.path.join(CIKTI_KLASORU, "ornekler")
@@ -418,6 +519,7 @@ def main():
     ayrac.add_argument("--resim", help="tek fotoğraf yolu")
     ayrac.add_argument("--ayar-tara", action="store_true", help="iyileştirmeleri VALID kümesinde tek tek dene")
     ayrac.add_argument("--degerlendir", action="store_true", help="seçilen ayarla uyumu ölç")
+    ayrac.add_argument("--olasi-tara", action="store_true", help="olası hasar eşiğini VALID'de karşılaştır")
     ayrac.add_argument("--bolum", default="valid", choices=["valid", "test"])
     ayrac.add_argument("--veri", default=hasar_siddet.VARSAYILAN_VERI, help="veri/ altındaki klasör (eski etiketler: birlesik)")
     arg = ayrac.parse_args()
@@ -439,6 +541,8 @@ def main():
     model = model_yukle()
     if arg.ayar_tara:
         ayar_tara(tahminleri_onbellekle("valid", model))      # test kümesine BAKILMAZ
+    if arg.olasi_tara:
+        olasi_esik_tara(tahminleri_onbellekle("valid", model))  # test kümesine BAKILMAZ
     if arg.degerlendir:
         satirlar, adaylar = degerlendir(tahminleri_onbellekle(arg.bolum, model), varsayilan_ayar(), ornek_topla=True)
         print(f"\n{arg.bolum} ({len(satirlar)} hasarlı koli): {ozet(satirlar)}")

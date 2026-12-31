@@ -35,11 +35,18 @@ GORSEL_MAKS_YUKSEKLIK = 560
 ARA_PANEL_YUKSEKLIGI = 220      # ara adım penceresinde her panelin yüksekliği
 ARA_PANEL_EN_AZ_GENISLIK = 120  # çok dar kutular okunamaz olmasın
 MASKE_ACIKLAMASI = "beyaz = hasar (fark > T), siyah = sağlam karton"
-ANA_GORSEL_ACIKLAMASI = "kırmızı = hasarlı piksel  ·  Satır seçip \"Ara adımları göster\" ile o hasarın adımlarını açın."
+ANA_GORSEL_ACIKLAMASI = ("kırmızı = hasarlı piksel  ·  turuncu kesikli = olası hasar (dereceye katılmaz)  ·  "
+                         "Satır seçip \"Ara adımları göster\" ile o hasarın adımlarını açın.")
+# Ne yapar: Kesin hasar kutusu yoksa başlıkta yazan metin.
+# Neden "HASARSIZ" değil: model hasarı bulamamış olabilir; bulamadı ≠ koli kesin sağlam.
+HASAR_YOK_YAZISI = "Hasar tespit edilmedi"
+OLASI_UYARI_YAZISI = "⚠ Olası hasar var, elle kontrol edin"
+OLASI_DERECE_YAZISI = "olası (elle kontrol)"
+OLASI_RENGI = "#ef6c00"
 DOSYA_TURLERI = [("Görüntüler", "*.jpg *.jpeg *.png *.bmp"), ("Tüm dosyalar", "*.*")]
 
 DERECE_RENKLERI = {"hafif": "#2e7d32", "orta": "#ef6c00", "agir": "#c62828", "hasarsiz": "#455a64"}
-DERECE_YAZILARI = {"hafif": "HAFİF", "orta": "ORTA", "agir": "AĞIR", "hasarsiz": "HASARSIZ"}
+DERECE_YAZILARI = {"hafif": "HAFİF", "orta": "ORTA", "agir": "AĞIR", "hasarsiz": "HASAR TESPİT EDİLMEDİ"}
 
 
 def bgr_den_tk(goruntu, maks_genislik, maks_yukseklik):
@@ -90,14 +97,18 @@ class HasarArayuzu:
         self.genel = tk.Label(sag, text="—", font=("Segoe UI", 20, "bold"), fg="white",
                               bg=DERECE_RENKLERI["hasarsiz"], padx=12, pady=8)
         self.genel.pack(side="top", fill="x")
+        # Olası hasar uyarısı: yalnızca olası kutu varsa görünür (pack / pack_forget)
+        self.uyari = tk.Label(sag, text=OLASI_UYARI_YAZISI, font=("Segoe UI", 12, "bold"), fg="white",
+                              bg=OLASI_RENGI, padx=8, pady=4)
         self.genel_alt = ttk.Label(sag, text="", padding=(0, 4))
         self.genel_alt.pack(side="top", anchor="w")
 
         sutunlar = ("tur", "guven", "oran", "derece")
         self.tablo = ttk.Treeview(sag, columns=sutunlar, show="headings", height=12, selectmode="browse")
-        for sutun, baslik, genislik in zip(sutunlar, ("Tür", "Güven", "Hasar oranı %", "Derece"), (90, 70, 110, 80)):
+        for sutun, baslik, genislik in zip(sutunlar, ("Tür", "Güven", "Hasar oranı %", "Derece"), (80, 60, 100, 140)):
             self.tablo.heading(sutun, text=baslik)
             self.tablo.column(sutun, width=genislik, anchor="center")
+        self.tablo.tag_configure("olasi", foreground=OLASI_RENGI)
         self.tablo.pack(side="top", fill="both", expand=True)
         ttk.Label(sag, text=ANA_GORSEL_ACIKLAMASI, foreground="#555", wraplength=400).pack(side="top", anchor="w", pady=(4, 0))
 
@@ -133,8 +144,10 @@ class HasarArayuzu:
         self.durum.config(text=os.path.basename(yol))
         if self.koli is None:
             messagebox.showwarning("Koli bulunamadı", mesaj)
+        elif not self.koli["hasarlar"] and self.koli["olasi"]:
+            messagebox.showwarning(HASAR_YOK_YAZISI, mesaj)
         elif not self.koli["hasarlar"]:
-            messagebox.showinfo("Hasar yok", f"{mesaj}\nDerece: {DERECE_YAZILARI['hasarsiz']}")
+            messagebox.showinfo(HASAR_YOK_YAZISI, mesaj)
 
     def _gorseli_koy(self, cizim):
         tk_resim = bgr_den_tk(cizim, GORSEL_MAKS_GENISLIK, GORSEL_MAKS_YUKSEKLIK)
@@ -143,17 +156,25 @@ class HasarArayuzu:
 
     def _tabloyu_doldur(self):
         self.tablo.delete(*self.tablo.get_children())
+        self.uyari.pack_forget()
         if self.koli is None:
             self._genel_yaz("hasarsiz", "KOLİ BULUNAMADI", "")
             self.ara_butonu.config(state="disabled")
             return
         k = self.koli
         kaynak = "yedek koli" if k["yedek"] else f"koli güveni {k['koli_guven']:.2f}"
-        self._genel_yaz(k["derece"], f"Genel derece: {DERECE_YAZILARI[k['derece']]}",
+        baslik = HASAR_YOK_YAZISI if k["derece"] == "hasarsiz" else f"Genel derece: {DERECE_YAZILARI[k['derece']]}"
+        self._genel_yaz(k["derece"], baslik,
                         f"Kolinin hasar oranı %{k['oran']:.1f}  ({kaynak}, {len(k['hasarlar'])} hasar kutusu)")
         for no, h in enumerate(k["hasarlar"]):
             self.tablo.insert("", "end", iid=str(no), values=(h["tur"], f"{h['guven']:.2f}",
                                                               f"{h.get('oran', 0):.1f}", DERECE_YAZILARI[h.get("derece", "hasarsiz")]))
+        # Olası hasarlar: oran hesaplanmaz, derece yerine "olası (elle kontrol)"; iid "o..." ile ayrılır
+        for no, h in enumerate(k.get("olasi", [])):
+            self.tablo.insert("", "end", iid=f"o{no}", values=(h["tur"], f"{h['guven']:.2f}", "—", OLASI_DERECE_YAZISI),
+                              tags=("olasi",))
+        if k.get("olasi"):
+            self.uyari.pack(side="top", fill="x", pady=(4, 0), after=self.genel)
         if k["hasarlar"]:
             self.tablo.selection_set("0")
             self.ara_butonu.config(state="normal")
@@ -170,6 +191,10 @@ class HasarArayuzu:
             messagebox.showinfo("Ara adımlar", "Önce hasarlı bir koli içeren fotoğraf seçin.")
             return
         secili = self.tablo.selection()
+        if secili and secili[0].startswith("o"):
+            messagebox.showinfo("Ara adımlar", "Olası hasar derece hesabına katılmadığı için ara adımı yoktur.\n"
+                                               "Kesin (eşiği geçen) bir hasar satırı seçin.")
+            return
         no = int(secili[0]) if secili else 0
         a = tahmin_akisi.ara_adimlar(self.resim_yolu, self.koli, no)
 
