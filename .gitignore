@@ -34,10 +34,22 @@ sonuclar/*
 !sonuclar/h3/
 sonuclar/h3/*
 !sonuclar/h3/test_global_oranlar.csv
+# Final raporu ek ölçümleri (src/ek_olcumler.py)
+!sonuclar/h3/test_maske_iou.csv
+!sonuclar/h3/test_temel_yontemler.csv
+!sonuclar/h3/test_ezik_derece.csv
+!sonuclar/h3/test_otsu_oranlar.csv
+!sonuclar/h3/ablasyon_train_valid.csv
+!sonuclar/h3/esik_duyarliligi_train_valid.csv
 !sonuclar/h3/ornekler/
 sonuclar/h3/ornekler/*
 !sonuclar/h3/ornekler/test_islak_orta_kargo-ana-set__-2023-01-16-7-24-17_png_j.jpg
-!sonuclar/h3/ornekler/test_yirtik_agir_kargo-ana-set__-2023-01-13-11-10-19_png_.jpg
+!sonuclar/h3/ornekler/test_yirtik_agir_kargo-ana-set__IMG_2680_JPG_jpg.jpg
+# Final raporu: ezik/karışıklık tabloları ve şekiller
+!sonuclar/h2/
+sonuclar/h2/*
+!sonuclar/h2/*.csv
+!sonuclar/rapor_sekilleri/
 # Uçtan uca akış kanıtı: test sonuçları + 6 örnek çizim
 !sonuclar/uctan_uca/
 sonuclar/uctan_uca/*
@@ -48,6 +60,8 @@ sonuclar/uctan_uca/*
 test_gorselleri/kolisiz_ornek.jpg
 # Aynı fotoğrafı içeren arayüz ekran görüntüsü de yerelde kalır
 sonuclar/h4/arayuz_kolisiz.png
+# Yüzü seçilebilen bir kişi içeren ekran görüntüleri (KVKK) yerelde kalır
+sonuclar/h4/olasi_*_ademage645.png
 
 # Rapor PDF çıktıları da açık depoya girmez
 raporlar/*.pdf
